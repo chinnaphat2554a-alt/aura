@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>หญิงติ๋ว ออร่าบิวตี้ – จองคิว</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><div class="w">
+<header><img src="logo.jpg" alt="Aura Beauty Skincare" onerror="this.remove()"><h1>หญิงติ๋ว ออร่าบิวตี้</h1><p class="mu">Aura Beauty Skincare · บริการดูแลผิว</p></header>
+<nav><a href="#home" data-t="home">Home</a><a href="#booking" data-t="booking">จองคิว</a><a href="#chat" data-t="chat">แชท</a><button class="tg" id="tg" aria-label="สลับโหมดสี">🌙</button></nav>
+<section class="v" data-v="home"><div class="hero"><h2>ผิวดี มีออร่า</h2><p class="mu">รับปรึกษาปัญหาผิวหน้า สิว ฝ้า กระ หน้าใส ริ้วรอย<br>ด้วยเครื่องมือที่ทันสมัยและผลิตภัณฑ์คุณภาพ</p><a class="btn" href="#booking" style="max-width:240px;margin:14px auto 0">จองคิวเลย</a></div>
+<h2>บริการของเรา</h2><div class="sv" id="sv"></div><div class="card" style="text-align:center"><h2>ติดต่อร้าน</h2>โทร <a href="tel:0652269641" style="color:var(--pu)">065-226-9641</a><br>Facebook: หญิงติ๋ว บิวตี้</div></section>
+<section class="v off" data-v="booking"><div class="card"><h2>จองคิว</h2>
+<label>ชื่อ</label><input id="n" maxlength="60" autocomplete="name"><label>เบอร์โทร</label><input id="p" type="tel" maxlength="15" autocomplete="tel">
+<label>บริการ</label><select id="s"></select><label>วันที่</label><input id="d" type="date"><label>เวลา</label><div class="slots" id="sl"></div>
+<label>หมายเหตุ (ถ้ามี)</label><textarea id="t" rows="2" maxlength="300"></textarea><button class="btn" id="go">ยืนยันการจอง</button><div class="msg mu">หากไม่มาตามเวลานัดเกิน 30 นาที ระบบจะยกเลิกคิวอัตโนมัติ</div><div class="msg" id="bm"></div></div>
+<div class="card"><h2>ยกเลิกการจอง</h2><p class="mu" style="margin:0">กรอกเบอร์โทรและรหัสจองที่ได้ตอนจอง</p><div class="row"><input id="cp" placeholder="เบอร์โทร" type="tel"><input id="cc" placeholder="รหัสจอง" maxlength="10"><button class="btn" id="cx">ยกเลิก</button></div><div class="msg" id="cm"></div></div></section>
+<section class="v off" data-v="chat"><div class="card"><h2>แชทลูกค้า</h2><div id="log"></div>
+<div class="row"><input id="cn" placeholder="ชื่อที่แสดง" maxlength="30" style="max-width:34%"><input id="ci" placeholder="พิมพ์ข้อความ…" maxlength="400"><button class="btn" id="cs">ส่ง</button></div>
+<div class="msg mu">ทุกคนเห็นข้อความในแชท กรุณาอย่าใส่เบอร์โทรหรือข้อมูลส่วนตัว</div><div class="msg er" id="ce"></div></div></section>
+<footer>โทร <a href="tel:0652269641">065-226-9641</a> · Facebook: หญิงติ๋ว บิวตี้</footer></div>
+<script>
+const $=id=>document.getElementById(id),TIMES=["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
+const SV=[["💬","ปรึกษาปัญหาผิวหน้า","วิเคราะห์สภาพผิวและแนะนำการดูแลที่เหมาะกับคุณ"],["🌸","รักษาสิว / หลุมสิว","ดูแลปัญหาสิวและช่วยลดรอยหลุมสิว"],["🌷","ฝ้า กระ","ดูแลผิวที่มีฝ้า กระ ให้สีผิวดูสม่ำเสมอ"],["💎","หน้าใส","บำรุงให้ผิวกระจ่างใส ดูมีชีวิตชีวา"],["🎀","ริ้วรอย","ดูแลผิวให้ดูกระชับ อ่อนเยาว์"]];
+const api=(u,b)=>fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"เกิดข้อผิดพลาด");return j});
+const say=(id,t,c)=>{$(id).textContent=t;$(id).className="msg "+c};
+const two=n=>String(n).padStart(2,"0"),D=new Date(),today=D.getFullYear()+"-"+two(D.getMonth()+1)+"-"+two(D.getDate());
+SV.forEach(([i,h,p])=>{$("sv").insertAdjacentHTML("beforeend",'<div class="it"><i style="font-style:normal;font-size:1.6rem">'+i+'</i><h3>'+h+'</h3><p>'+p+'</p><a class="btn" href="#booking" data-s="'+h+'" style="font-size:.9rem;padding:8px">จองบริการนี้</a></div>');$("s").add(new Option(h,h))});
+$("s").add(new Option("อื่น ๆ","อื่น ๆ"));document.querySelectorAll("[data-s]").forEach(a=>a.onclick=()=>$("s").value=a.dataset.s);
+function route(){const h=location.hash.slice(1),v=["home","booking","chat"].includes(h)?h:"home";document.querySelectorAll(".v").forEach(e=>e.classList.toggle("off",e.dataset.v!==v));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.t===v));scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+function theme(t){document.documentElement.dataset.theme=t;$("tg").textContent=t==="dark"?"☀️":"🌙";try{localStorage.setItem("th",t)}catch(e){}}
+let t0=null;try{t0=localStorage.getItem("th");$("cn").value=localStorage.getItem("nm")||""}catch(e){}
+theme(t0||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));$("tg").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+let taken=[],sel=null;$("d").min=today;$("d").value=today;
+function drawSlots(){const b=$("sl"),d=$("d").value;b.textContent="";TIMES.forEach(t=>{const x=document.createElement("button");x.type="button";x.className="slot"+(sel===t?" sel":"");x.textContent=t;x.disabled=taken.includes(t)||(d===today&&+t.slice(0,2)<=D.getHours());x.onclick=()=>{sel=t;drawSlots()};b.appendChild(x)})}
+async function loadSlots(){try{taken=(await api("/api/slots?date="+$("d").value)).taken}catch(e){}drawSlots()}
+$("d").onchange=()=>{sel=null;loadSlots()};loadSlots();setInterval(loadSlots,15000);
+$("go").onclick=async()=>{const n=$("n").value.trim(),p=$("p").value.trim();if(!n||!/^[0-9+\-\s]{9,15}$/.test(p)||!sel)return say("bm","กรุณากรอกชื่อ เบอร์โทร และเลือกเวลา","er");
+ $("go").disabled=true;try{const r=await api("/api/book",{name:n,phone:p,service:$("s").value,date:$("d").value,time:sel,note:$("t").value});say("bm","จองสำเร็จ! "+$("d").value+" เวลา "+sel+" น. — รหัสจองของคุณ: "+r.code+" (จดไว้ใช้ยกเลิก) หากมาช้าเกิน 30 นาที ระบบจะยกเลิกคิวอัตโนมัติ","ok");sel=null}catch(e){say("bm",e.message,"er")}$("go").disabled=false;loadSlots()};
+$("cx").onclick=async()=>{try{await api("/api/cancel",{phone:$("cp").value,code:$("cc").value});say("cm","ยกเลิกการจองแล้ว","ok");loadSlots()}catch(e){say("cm",e.message,"er")}};
+let last="";async function loadChat(){try{const j=await api("/api/chat"),s=JSON.stringify(j.messages);if(s===last)return;last=s;const log=$("log"),near=log.scrollHeight-log.scrollTop-log.clientHeight<80;log.textContent="";
+ j.messages.forEach(x=>{const d=document.createElement("div"),b=document.createElement("b");d.className="m"+(x.owner?" own":"");b.textContent=(x.owner?"👑 ":"")+x.name;d.append(b,x.text);log.appendChild(d)});if(near)log.scrollTop=log.scrollHeight}catch(e){}}
+loadChat();setInterval(loadChat,4000);
+async function send(){const t=$("ci").value.trim();if(!t)return;try{localStorage.setItem("nm",$("cn").value)}catch(e){}$("ce").textContent="";try{await api("/api/chat",{name:$("cn").value,text:t});$("ci").value="";last="";loadChat()}catch(e){$("ce").textContent=e.message}}
+$("cs").onclick=send;$("ci").onkeydown=e=>{if(e.key==="Enter")send()};
+</script></body></html>

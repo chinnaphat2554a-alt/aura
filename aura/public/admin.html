@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>แอดมิน – ออร่าบิวตี้</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><div class="w">
+<h1>แอดมิน · ออร่าบิวตี้</h1>
+<div class="card" id="lg"><h2>เข้าสู่ระบบ</h2><input id="pw" type="password" placeholder="รหัสผ่านแอดมิน"><button class="btn" id="li">เข้าสู่ระบบ</button><div class="msg" id="lm"></div></div>
+<div id="ad" class="off"><div class="card"><h2>รายการจองทั้งหมด</h2><div id="bl"></div></div>
+<div class="card"><h2>แชท (ลบข้อความที่ไม่เหมาะสม)</h2><div id="log" style="height:280px"></div><div class="row"><input id="ci" placeholder="ตอบในแชทในนามร้าน…" maxlength="400"><button class="btn" id="cs">ส่ง</button></div></div>
+<button class="btn" id="lo" style="max-width:200px">ออกจากระบบ</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const api=(u,b)=>fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"error");return j});
+let timer;async function load(){try{const [b,c]=await Promise.all([api("/api/admin/bookings"),api("/api/chat")]);$("lg").classList.add("off");$("ad").classList.remove("off");
+ const bl=$("bl");bl.textContent=b.bookings.length?"":"ยังไม่มีการจอง";b.bookings.forEach(v=>{const r=document.createElement("div"),i=document.createElement("div"),k=document.createElement("button");r.className="bk";
+  i.textContent=v.date+" "+v.time+" · "+v.name+" ("+v.phone+") · "+v.service+(v.note?" · "+v.note:"")+" · รหัส "+v.code+(v.status==="noshow"?" · ❌ ไม่มาตามนัด (ยกเลิกอัตโนมัติ)":v.status==="arrived"?" · ✅ มาแล้ว":"");k.textContent=v.status==="noshow"?"ลบ":"ยกเลิก";
+  k.onclick=async()=>{if(k.dataset.s!=="1"){k.dataset.s="1";k.textContent="กดอีกครั้งเพื่อยืนยัน";return}await api("/api/admin/cancel",{id:v.id});load()};r.append(i);if(!v.status){const a=document.createElement("button");a.textContent="มาแล้ว";a.onclick=async()=>{await api("/api/admin/arrived",{id:v.id});load()};r.append(a)}r.append(k);bl.appendChild(r)});
+ const log=$("log");log.textContent="";c.messages.forEach(x=>{const d=document.createElement("div"),k=document.createElement("button");d.className="m"+(x.owner?" own":"");d.append((x.owner?"👑 ":"")+x.name+": "+x.text+" ");k.textContent="ลบ";k.onclick=async()=>{await api("/api/admin/chat-delete",{id:x.id});load()};d.appendChild(k);log.appendChild(d)});
+ clearTimeout(timer);timer=setTimeout(load,6000)}catch(e){$("lg").classList.remove("off");$("ad").classList.add("off")}}
+$("li").onclick=async()=>{try{await api("/api/admin/login",{password:$("pw").value});$("pw").value="";load()}catch(e){$("lm").textContent=e.message;$("lm").className="msg er"}};
+$("pw").onkeydown=e=>{if(e.key==="Enter")$("li").click()};
+$("cs").onclick=async()=>{const t=$("ci").value.trim();if(!t)return;await api("/api/chat",{name:"ร้านออร่าบิวตี้",text:t});$("ci").value="";load()};
+$("lo").onclick=async()=>{await api("/api/admin/logout",{});location.reload()};load();
+</script></body></html>

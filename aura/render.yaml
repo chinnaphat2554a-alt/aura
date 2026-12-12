@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: aura-beauty-booking
+    runtime: node
+    plan: starter
+    buildCommand: "echo no build"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATA_FILE
+        value: /data/data.json
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
